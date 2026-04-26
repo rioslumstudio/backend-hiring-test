@@ -1,5 +1,7 @@
 # RioSlum Studio Backend Hiring Test
 
+> Note: A solution section has been added at the end of this file, detailing the implementation, assumptions, and design decisions.
+
 RioSlum Studio is hiring a Backend Engineer to join our distributed remote engineering team.
 
 As part of the hiring process, we ask candidates to complete a short backend coding test. The goal is to evaluate how you structure code, handle real-world data, work with APIs, and communicate your implementation clearly.
@@ -193,3 +195,60 @@ php import.php
 ## Notes
 
 Keep the solution simple. We are not expecting a production-ready application. We want to see how you think, how you structure backend code, and how you handle real-world integration problems.
+
+---
+
+# Solution - Contact Importer Implementation
+
+## Overview
+
+This implementation provides a complete contact import workflow that processes raw input data, normalizes and deduplicates contacts, and integrates with a simulated CRM system.
+
+The focus of the solution is handling real-world scenarios such as inconsistent data, duplicate records, API failures, retry logic, and rate limiting.
+
+---
+
+## How to Run
+
+```bash
+composer install
+php import.php
+```
+
+--- 
+
+## What Was Implemented
+
+This solution implements a complete contact import workflow that:
+
+- Reads and parses input data from a JSON file
+- Normalizes and validates email addresses
+- Filters out invalid contacts
+- Deduplicates contacts based on email, keeping the most complete record
+- Processes contacts in batches
+- Sends contacts to a simulated CRM client
+- Handles API failures, including retry logic for temporary errors
+- Handles rate limiting with backoff
+- Generates a structured JSON report with detailed results
+
+Additionally, simple test scripts were added to validate key behaviors such as data normalization, deduplication, and retry handling.
+
+## Assumptions
+
+- Email is used as the unique identifier for deduplication
+- The most complete contact is determined by the number of non-empty fields
+- Temporary errors (HTTP 500) and rate limits (HTTP 429) should be retried up to a defined limit
+- Permanent errors (HTTP 400) should not be retried
+- The mock CRM client simulates real-world API behavior
+
+## What I Would Improve With More Time
+
+- Add PHPUnit-based unit tests for better coverage and maintainability
+- Introduce structured logging and monitoring for production environments
+- Replace blocking retry logic with queue-based asynchronous processing
+- Improve validation with stricter schema enforcement
+- Extract core logic into reusable services for better scalability
+
+## Notes
+
+The implementation focuses on practical backend problem-solving, emphasizing robustness, clarity, and handling of real-world data inconsistencies and external API failures, while keeping the solution simple as requested.
