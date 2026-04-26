@@ -1,0 +1,103 @@
+{
+    "summary": {
+        "total_records": 10,
+        "valid_records": 8,
+        "invalid_records": 2,
+        "duplicates_merged": 2,
+        "attempted_imports": 6,
+        "successful_imports": 3,
+        "failed_imports": 3
+    },
+    "imported": [
+        {
+            "contact": {
+                "first_name": "John",
+                "last_name": "Doe",
+                "email": "john.doe@example.com",
+                "phone": "555-1000",
+                "state": "AZ"
+            },
+            "crm_id": "crm_8eb1b522f6"
+        },
+        {
+            "contact": {
+                "first_name": "Jane",
+                "last_name": "Smith",
+                "email": "jane.smith@example.com",
+                "phone": "555-2000",
+                "state": "FL"
+            },
+            "crm_id": "crm_5ca5d412e3"
+        },
+        {
+            "contact": {
+                "first_name": "Maria",
+                "last_name": "Garcia",
+                "email": "maria.garcia@example.com",
+                "phone": "555-8000",
+                "state": "PA"
+            },
+            "crm_id": "crm_884317a36d"
+        }
+    ],
+    "failed": [
+        {
+            "contact": {
+                "first_name": "Rate",
+                "last_name": "Limit",
+                "email": "rate.limit@example.com",
+                "phone": "555-5000",
+                "state": "CA"
+            },
+            "status": 429,
+            "error": "Rate limit exceeded",
+            "attempts": 3
+        },
+        {
+            "contact": {
+                "first_name": "Temporary",
+                "last_name": "Fail",
+                "email": "temporary.fail@example.com",
+                "phone": "555-6000",
+                "state": "GA"
+            },
+            "status": 500,
+            "error": "Temporary CRM error",
+            "attempts": 3
+        },
+        {
+            "contact": {
+                "first_name": "Invalid",
+                "last_name": "CRM",
+                "email": "invalid.crm@example.com",
+                "phone": "555-7000",
+                "state": "OH"
+            },
+            "status": 400,
+            "error": "Invalid contact data",
+            "attempts": 1
+        }
+    ],
+    "skipped": [
+        {
+            "record": {
+                "first_name": "Missing",
+                "last_name": "Email",
+                "email": "",
+                "phone": "555-3000",
+                "state": "TX"
+            },
+            "reason": "Invalid or missing email"
+        },
+        {
+            "record": {
+                "first_name": "Bad",
+                "last_name": "Email",
+                "email": "not-an-email",
+                "phone": "555-4000",
+                "state": "NV"
+            },
+            "reason": "Invalid or missing email"
+        }
+    ]
+}
