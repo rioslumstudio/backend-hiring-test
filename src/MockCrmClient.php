@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace RioSlum\HiringTest;
 
-class MockCrmClient
+class MockCrmClient implements CrmClientInterface
 {
     /**
      * Simulates sending a contact to a third-party CRM.
