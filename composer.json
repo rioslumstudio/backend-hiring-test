@@ -12,5 +12,8 @@
   },
   "scripts": {
     "import": "php import.php"
+  },
+  "require-dev": {
+    "phpunit/phpunit": "^12"
   }
 }
