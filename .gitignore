@@ -1,0 +1,5 @@
+vendor/
+composer.lock
+output/*.json
+tests/fixtures/
+.phpunit.result.cache
