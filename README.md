@@ -1,195 +1,94 @@
-# RioSlum Studio Backend Hiring Test
+# Contact Importer
 
-RioSlum Studio is hiring a Backend Engineer to join our distributed remote engineering team.
-
-As part of the hiring process, we ask candidates to complete a short backend coding test. The goal is to evaluate how you structure code, handle real-world data, work with APIs, and communicate your implementation clearly.
-
-This test is intentionally small. It should take around **45–60 minutes**.
-
----
-
-## Context
-
-In our day-to-day work, we often need to import contacts from external systems, normalize the data, merge duplicates, and send the cleaned data to third-party services such as CRMs, email platforms, or data APIs.
-
-These integrations must handle imperfect data, failed requests, rate limits, retries, batching, and clear reporting.
-
-Your task is to build a small PHP import worker that simulates this workflow.
-
----
-
-## Task Overview
-
-Build a PHP command that imports contacts from the provided JSON file, normalizes and deduplicates them, then sends the cleaned contacts to a mock CRM client.
-
-The command should be runnable with:
-
-```bash
-php import.php
-```
-
-When finished, it should generate this file:
-
-```bash
-output/import-results.json
-```
-
----
-
-## Stack
-
-Use the provided stack:
-
-- PHP 8+
-- Composer autoloading
-- Plain PHP classes
-
-You do **not** need to use Laravel or WordPress for this test.
-
----
-
-## Provided Files
-
-```bash
-.
-├── composer.json
-├── import.php
-├── data/
-│   └── contacts.json
-├── output/
-│   └── .gitkeep
-└── src/
-    ├── ContactImporter.php
-    └── MockCrmClient.php
-```
-
----
-
-## Requirements
-
-Your implementation should:
-
-1. Read contacts from `data/contacts.json`.
-2. Normalize email addresses to lowercase.
-3. Ignore contacts without a valid email address.
-4. Merge duplicate contacts by email.
-5. When duplicates exist, keep the most complete data.
-6. Process contacts in batches.
-7. Send contacts to the mock CRM client.
-8. Handle failed CRM requests with retry logic.
-9. Handle fake rate limit responses gracefully.
-10. Generate `output/import-results.json` with a useful summary.
-
----
-
-## Expected Output
-
-Your `output/import-results.json` should include a summary like this:
-
-```json
-{
-  "summary": {
-    "total_records": 10,
-    "valid_records": 8,
-    "invalid_records": 2,
-    "duplicates_merged": 2,
-    "attempted_imports": 6,
-    "successful_imports": 5,
-    "failed_imports": 1
-  },
-  "imported": [],
-  "failed": [],
-  "skipped": []
-}
-```
-
-The exact structure can differ, but it should clearly show what happened during the import.
-
----
-
-## Mock CRM Behavior
-
-The provided `MockCrmClient` simulates a third-party CRM service.
-
-It may return:
-
-- Success
-- Temporary failure
-- Rate limit response
-- Permanent failure
-
-You may modify or extend the mock client if needed, but the final implementation should demonstrate how you handle these real-world cases.
-
----
-
-## What We Are Evaluating
-
-We are looking for practical backend judgment, not over-engineering.
-
-We will review:
-
-- Code quality
-- Class structure
-- Error handling
-- Retry and rate limit handling
-- Data normalization
-- Duplicate merge logic
-- Readability
-- Simplicity
-- Communication in the PR description
-- Ability to follow instructions
-
-Bonus points for:
-
-- Unit tests
-- Clear comments where useful
-- Small reusable services
-- Clean output report
-- Good assumptions documented in the PR
-
----
-
-## Submission Process
-
-1. Fork this repository.
-2. Create a new branch for your solution.
-3. Complete the implementation.
-4. Open a Pull Request.
-5. Send us the PR link.
-
----
-
-## Pull Request Description
-
-Your PR description must include:
-
-```md
 ## How to Run
 
-Explain the commands needed to install dependencies and run the import.
-
-## What Was Implemented
-
-Briefly summarize your solution.
-
-## Assumptions
-
-List any assumptions you made.
-
-## What I Would Improve With More Time
-
-Briefly explain what you would improve if this were a production system.
-```
-
-Example:
+### Installation
 
 ```bash
 composer install
+```
+
+### Run the Import
+
+```bash
 php import.php
+```
+
+The script will:
+- Read contacts from `data/contacts.json`
+- Process and import them to the CRM
+- Generate a report in `output/import-results.json`
+
+### Run Tests
+
+```bash
+php ./vendor/bin/phpunit
 ```
 
 ---
 
-## Notes
+## What Was Implemented
 
-Keep the solution simple. We are not expecting a production-ready application. We want to see how you think, how you structure backend code, and how you handle real-world integration problems.
+Built a contact import system that reads JSON data, validates emails, merges duplicates, and sends contacts to a mock CRM API with proper error handling.
+
+**Core workflow:**
+1. Read and parse JSON input
+2. Validate emails using PHP's `filter_var`
+3. Normalize emails to lowercase for consistency
+4. Merge duplicates by email, keeping the most complete data
+5. Process contacts in configurable batches
+6. Send to CRM with retry logic for temporary failures and rate limits
+7. Generate a detailed JSON report with success/failure tracking
+
+**Architecture:**
+- `ContactImporter`: Main orchestrator handling the full workflow
+- `EmailValidator`: Email validation and normalization logic
+- `ContactMerger`: Duplicate detection and merging strategy
+- `MockCrmClient`: Simulated CRM API (provided)
+
+Error handling covers:
+- Invalid/missing emails (skipped with reason)
+- Rate limiting (waits and retries with backoff)
+- Temporary failures (retries up to max attempts)
+- Permanent failures (logged in report)
+
+---
+
+## Assumptions
+
+- Email is the unique identifier for contacts
+- When merging duplicates, non-empty values from any record are kept
+- Rate limit `retry_after` is respected with `sleep()`
+- 400-level errors (except 429) are permanent and shouldn't be retried
+- 500-level errors are temporary and worth retrying
+- Batch size and retry limits are configurable via constructor
+- Input is always valid JSON (throws exception otherwise)
+- No need for logging to external systems (results are in the report)
+
+---
+
+## What I Would Improve With More Time
+
+**Production readiness:**
+- **Logging**: Integrate PSR-3 logger (Monolog) for structured logging with context
+- **Event system**: Dispatch events for imports, failures, rate limits for monitoring
+- **Database persistence**: Store import history, track retries, enable resume after crashes
+- **Async processing**: Use queue system (RabbitMQ/Redis) for large datasets
+- **Configuration**: Move batch size, retries, paths to config file or env vars
+- **Validation**: More robust contact validation (phone format, required fields)
+- **Rate limiting**: Exponential backoff instead of fixed sleep times
+- **Metrics**: Track import duration, success rates, CRM response times
+- **Error reporting**: Send alerts on high failure rates
+- **Idempotency**: Track already-imported contacts to prevent duplicates on reruns
+- **Data sanitization**: Clean phone numbers, standardize state codes
+- **Partial imports**: Support importing from specific line/offset for large files
+- **CSV support**: Handle multiple input formats with adapters
+- **API client abstraction**: Interface for CRM client to enable mocking and swapping providers
+
+**Code improvements:**
+- Dependency injection container (PHP-DI)
+- Stricter type hints with return types on all methods
+- More granular exceptions (InvalidContactException, CrmException)
+- Value objects for Contact, Email, ImportResult
+- Strategy pattern for different merge strategies
+- Better test coverage (edge cases, integration tests)
