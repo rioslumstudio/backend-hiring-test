@@ -3,9 +3,9 @@ namespace RioSlum\HiringTest\ValueObjects;
 
 class Email
 {
-    private string $email;
+    public string $email;
 
-    public function __construct(public string $value)
+    public function __construct(string $value)
     {
         $this->validate($value);
         $this->email = strtolower($value);

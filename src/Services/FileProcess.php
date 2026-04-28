@@ -29,13 +29,13 @@ class FileProcess
                     phone: $row['phone'] ?? null,
                     state: $row['state'] ?? '',
                 );
-                $key = $contact->email->__toString();
+                $key = (string)$contact->email;
                 $val = $validContacts[$key] ?? null;
                 if ($val) {
                     $val->merge($contact);
                     $merged[] = [
                         'name' => $contact->fullName,
-                        'email' => $contact->email->value,
+                        'email' => (string)$contact->email,
                         'phone' => $contact->phone,
                         'state' => $contact->state,
                     ];
